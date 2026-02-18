@@ -4,11 +4,11 @@ A skill for OpenClaw that automatically updates your agent every night.
 
 ## What It Does
 
-This skill sets up a nightly cron job that:
-1. Stops the OpenClaw gateway
-2. Runs `openclaw update.run` to fetch and install updates
-3. Restarts the gateway
-4. Reports the results
+This skill sets up a nightly cron job that runs an external shell script — the script runs independently of the agent, so it works even when the gateway restarts.
+
+## Why a Script?
+
+When OpenClaw updates, the gateway restarts — which kills any running agent commands. By using a standalone shell script (not agent commands), the update runs successfully without needing the agent to be active.
 
 ## Installation
 
@@ -24,74 +24,74 @@ Restart your OpenClaw gateway:
 openclaw gateway restart
 ```
 
+## Setup
+
+Once installed, say **"Set up auto-updater"** and I'll:
+1. Copy the update script to `~/update-openclaw.sh`
+2. Create a cron job that runs at 4 AM daily
+
+## The Script
+
+Location: `~/update-openclaw.sh`
+
+```bash
+#!/bin/bash
+set -e
+
+LOG_FILE="$HOME/openclaw-update.log"
+
+log() {
+    echo "[$(date)] $1" | tee -a "$LOG_FILE"
+}
+
+log "Starting OpenClaw update..."
+openclaw gateway stop
+openclaw update.run
+openclaw gateway start
+log "Update complete!"
+```
+
 ## Usage
 
-Once installed, simply tell your agent:
+- **"Set up auto-updater"** - Creates the cron job
+- **"Update yourself now"** - Runs the script immediately
+- **"Change update time to [time]"** - Updates the schedule
 
-- **"Set up auto-updater"** - Creates the nightly update cron job
-- **"Update yourself now"** - Runs an update immediately  
-- **"Change update time to [time]"** - Changes when updates run
+## Change Update Time
 
-### Default Schedule
-
-Updates run daily at **4 AM** (local time). You can change this by asking to change the time.
-
-## Configuration
-
-### Change Update Time
-
-Tell your agent: "Change update time to 2 AM" or any time you prefer.
-
-The cron uses standard cron syntax:
-- `0 4 * * *` = 4 AM daily
-- `0 2 * * *` = 2 AM daily
-- `0 6 * * *` = 6 AM daily
-
-### View Current Schedule
+The cron runs at 4 AM by default. To change:
 
 ```bash
-openclaw cron list
+crontab -e
+# Change: 0 4 * * * ~/update-openclaw.sh
 ```
 
-### Disable Auto-Updates
+## Manual Run
 
 ```bash
-openclaw cron disable <job-id>
+~/update-openclaw.sh
 ```
 
-## How It Works
-
-The skill creates an isolated cron job that:
-
-1. **Stops** the gateway: `openclaw gateway stop`
-2. **Updates** OpenClaw: `openclaw update.run`
-3. **Restarts** the gateway: `openclaw gateway`
-4. **Reports** success/failure to your chat
+Check logs: `~/openclaw-update.log`
 
 ## Troubleshooting
 
 ### Update Failed
 
-Check the error:
+Check the log:
 ```bash
-openclaw status
+cat ~/openclaw-update.log
 ```
 
-Try running manually:
+Run manually to see errors:
 ```bash
-openclaw update.run
+~/update-openclaw.sh
 ```
 
 ### Cron Not Running
 
-Check cron status:
 ```bash
-openclaw cron list
-```
-
-Re-enable if needed:
-```bash
-openclaw cron enable <job-id>
+crontab -l  # List cron jobs
 ```
 
 ## Requirements
@@ -99,11 +99,3 @@ openclaw cron enable <job-id>
 - OpenClaw v2026.02+ 
 - Gateway running in local mode
 - Internet connection for updates
-
-## License
-
-MIT
-
-## Author
-
-Built for the OpenClaw community.

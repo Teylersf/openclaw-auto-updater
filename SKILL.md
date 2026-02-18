@@ -9,44 +9,37 @@ description: |
 
 # Auto-Updater Skill
 
-This skill keeps OpenClaw updated by running a nightly cron job that:
-1. Stops the OpenClaw gateway
-2. Runs the update
-3. Restarts the gateway
-4. Reports success/failure
+This skill keeps OpenClaw updated by running a nightly cron job that executes an external shell script — so the update works even when the gateway restarts.
 
 ## Quick Setup
 
-To enable auto-updates, say "set up auto-updater" or "enable nightly updates" and I'll create the cron job for you.
+To enable auto-updates, say "set up auto-updater" and I'll:
+1. Copy the update script to your home folder
+2. Create a cron job that runs the script at 4 AM daily
 
-## How It Works
+## Why a Script?
 
-The update process:
-1. `openclaw gateway stop` - Gracefully stops the gateway
-2. `openclaw update.run` - Downloads and installs updates
-3. `openclaw gateway` - Restarts the gateway
+The agent can't run commands while the gateway is restarting. We use a standalone shell script that runs independently of the agent.
 
-The cron runs daily at 4 AM by default.
+## The Update Script
+
+```bash
+#!/bin/bash
+# OpenClaw Auto-Updater
+
+openclaw gateway stop
+openclaw update.run
+openclaw gateway start
+```
 
 ## Change Update Time
 
-To change the time, tell me "change update time to [time]" and I'll update the cron schedule.
-
-Example: "Change to 2 AM" → schedule becomes `0 2 * * *`
+Tell me "change update time to [time]" and I'll update the cron schedule.
 
 ## Manual Update
 
-To update manually now, say "update yourself" or "run update now".
+Say "update yourself now" and I'll run the script immediately.
 
 ## Troubleshooting
 
-If the update fails:
-- Check logs with `openclaw status`
-- Try running manually: `openclaw update.run`
-- Verify internet connectivity
-
-## Use Cases
-
-- Keep agent running latest version automatically
-- Scheduled maintenance during low-usage hours (early morning)
-- Hands-free updates - no manual intervention needed
+Check the log file: `~/openclaw-update.log`
