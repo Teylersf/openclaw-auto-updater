@@ -12,23 +12,17 @@ This skill sets up a nightly cron job that:
 
 ## Installation
 
-### Option 1: Install from ClawHub (recommended)
+Copy the `auto-updater` folder to your skills directory:
 
 ```bash
-clawhub install auto-updater
+cp -r auto-updater ~/.openclaw/skills/
 ```
 
-### Option 2: Manual Installation
+Restart your OpenClaw gateway:
 
-1. Copy the `auto-updater` folder to your skills directory:
-   ```bash
-   cp -r auto-updater ~/.openclaw/skills/
-   ```
-
-2. Restart your OpenClaw gateway:
-   ```bash
-   openclaw gateway restart
-   ```
+```bash
+openclaw gateway restart
+```
 
 ## Usage
 
